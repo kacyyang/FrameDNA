@@ -1,0 +1,4 @@
+interface:
+  display_name: "FrameDNA"
+  short_description: "Reconstruct cinematic stills as narrative layers"
+  default_prompt: "Use $framedna to decompose this cinematic still into validated Layers A-E and a separate color control card."
