@@ -5,7 +5,7 @@ description: Decompose a single cinematic still into a continuity-safe sequence 
 
 # FrameDNA
 
-Apply the FrameDNA v1.0-rc.1 specification to analyze or reconstruct one cinematic still. Preserve the frame's composition, spatial logic, cinematic intent, and color relationships without reproducing the original performer's identity.
+Apply the FrameDNA v1.0-rc.2 specification to analyze or reconstruct one cinematic still. Preserve the frame's composition, spatial logic, cinematic intent, and color relationships without reproducing the original performer's identity.
 
 ## Required reference
 
@@ -40,6 +40,11 @@ Without an approved subject reference, replace each original human subject with 
 ## Non-negotiable checks
 
 - Keep the camera, horizon, perspective, aspect ratio, architecture, terrain, and action axis fixed unless the user explicitly requests a change.
+- Treat unchanged background regions as protected plates. When masks, compositing, or region controls are available, edit only the regions that must change; do not accept regenerated windows, lamps, rooflines, masonry, or other fixed landmarks as continuity-safe.
+- Define one scene lighting model before adding subjects: key direction and elevation, softness, color temperature, fill direction and level, practical sources, occlusion, and exposure hierarchy.
+- Apply that same lighting model to every subject and fixed surface. Account for local occlusion such as eaves: a shaded subject may receive sky fill and rim light but MUST NOT receive unsupported direct key light.
+- Reject a multi-subject frame when faces, armor highlights, cast/contact shadows, or white balance imply conflicting key-light directions.
+- Declare the foreground, near-midground, midground, background, and far-background order before adding or moving entities. Preserve that order through occlusion, relative scale, focus, contrast, and atmospheric perspective; reject any unexplained occlusion reversal.
 - Keep unknown information unknown; prefer supported darkness, fog, occlusion, shallow depth of field, or neutral surface continuation over invented entities.
 - Keep color roles synchronized across all outputs.
 - Use PNG and sRGB by default; keep all narrative-frame pixel dimensions identical.

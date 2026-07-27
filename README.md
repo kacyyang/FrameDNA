@@ -18,12 +18,12 @@ Layers A–C are required. D and E are generated only when the source or user re
 
 ## Status
 
-`v1.0-rc.1` is a release candidate published for peer review. It is suitable for implementation experiments but not yet a frozen standard.
+`v1.0-rc.2` is a release candidate published for peer review. It adds protected-background, coherent-lighting, and depth-order continuity requirements. It is suitable for implementation experiments but not yet a frozen standard.
 
 ## What FrameDNA Defines
 
 - semantic layer ownership;
-- camera, environment, subject, prop, light, and color locks;
+- camera, environment, subject, prop, light, depth-order, and color locks;
 - human identity decoupling;
 - human, object, system/workspace, and environmental subject classes;
 - Semantic, Structural, and Registered conformance profiles;
