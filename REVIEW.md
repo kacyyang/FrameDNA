@@ -1,4 +1,4 @@
-# FrameDNA v1.0-rc.1 Peer Review
+# FrameDNA v1.0-rc.2 Peer Review
 
 FrameDNA is requesting focused review before v1.0 is frozen.
 
@@ -14,6 +14,9 @@ FrameDNA is requesting focused review before v1.0 is frozen.
 8. Does the Hallucination Policy preserve uncertainty without suppressing necessary reconstruction?
 9. Are the color roles sufficiently general?
 10. Which requirements accidentally depend on one model or tool?
+11. Do protected-background checks catch high-salience landmark drift?
+12. Do the lighting checks reject independently lit subjects and unsupported light under occluders?
+13. Does the declared depth stack prevent occlusion reversals and contradictory scale?
 
 ## Useful Review Evidence
 
@@ -26,3 +29,5 @@ FrameDNA is requesting focused review before v1.0 is frozen.
 - source and output rights status.
 
 Feedback should distinguish a specification problem from a limitation of one implementation.
+
+The rc.2 continuity additions were exercised successfully in eight user-verified iterations. Reproducible artifacts and cross-model confirmation remain welcome.

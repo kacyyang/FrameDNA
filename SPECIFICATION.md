@@ -1,6 +1,6 @@
 # FrameDNA Specification
 
-**Version:** 1.0-rc.1  
+**Version:** 1.0-rc.2
 **Status:** Release Candidate — Request for Comments  
 **Category:** Visual Narrative Reconstruction  
 **Language:** English
@@ -70,7 +70,7 @@ The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHOULD**, **SHOULD NOT**, 
 - **SHOULD / SHOULD NOT** indicates a strong recommendation that may be overridden for a documented reason.
 - **MAY** indicates an optional behavior.
 
-An implementation conforms to FrameDNA v1.0-rc.1 when it:
+An implementation conforms to FrameDNA v1.0-rc.2 when it:
 
 1. supports Layers A, B, and C;
 2. conditionally supports Layers D and E;
@@ -420,14 +420,41 @@ A prop's identity, dimensions, orientation, placement, ownership, and state MUST
 The implementation MUST track:
 
 - key-light direction;
+- key-light elevation;
 - fill relationship;
+- key-light and fill color temperature;
 - backlight or rim-light direction;
 - practical-light sources;
+- local occluders and whether each subject is in direct light, open shade, or interior shade;
 - shadow direction and softness;
 - exposure hierarchy;
 - white balance.
 
 Lighting changes MUST remain physically compatible with established sources.
+
+Before generating the first lit layer, the implementation MUST define one scene lighting model. Every subject and fixed surface MUST be evaluated against that model rather than lit independently.
+
+For multiple subjects in one frame:
+
+- corresponding planes MUST indicate the same key-light direction and softness unless a visible local source explains the difference;
+- face modeling, hair rims, armor or material highlights, contact shadows, and cast shadows MUST agree with the declared sources;
+- local occlusion MUST be respected. A subject under an eave, roof, doorway, canopy, or other blocker MUST NOT receive unoccluded direct key light;
+- exposure differences MUST follow subject position and occlusion. Matching brightness is not evidence of matching light;
+- a conflicting key direction without a visible motivating source is a Critical lighting failure.
+
+### 7.7.1 Protected Background Plate
+
+When a later layer does not assign a semantic change to an existing background region, that region MUST be treated as a protected plate.
+
+If masks, compositing, region editing, geometry controls, or equivalent preservation controls are available, the implementation MUST restrict edits to the minimum necessary region. It MUST preserve the existing pixels or registered geometry of fixed landmarks outside that region.
+
+Windows, lanterns, roof edges, masonry joints, doors, railings, tree trunks, and other high-salience landmarks MUST NOT be silently regenerated merely because a subject, season, weather condition, or color grade changes elsewhere.
+
+If the available generation method cannot preserve protected regions, the implementation MUST:
+
+1. declare Semantic rather than Structural or Registered conformance;
+2. inspect and report visible landmark drift;
+3. avoid claiming that unchanged background details were preserved.
 
 ### 7.8 Color Lock
 
@@ -444,6 +471,30 @@ Where applicable, the implementation MUST preserve:
 - lead room;
 - relative subject height and distance;
 - foreground, midground, and background ordering.
+
+### 7.9.1 Depth-Order Lock
+
+Before generating a layer that adds, removes, or moves an entity, the implementation MUST declare a depth stack using only the bands required by the frame:
+
+- foreground;
+- near-midground;
+- midground;
+- background;
+- far background.
+
+Every material entity MUST be assigned to one depth band or explicitly marked unresolved. The implementation MUST preserve the declared stack through mutually consistent evidence:
+
+- occlusion order;
+- relative scale under the locked perspective;
+- vertical placement and ground contact;
+- focus and depth-of-field behavior;
+- local contrast, saturation, and atmospheric perspective.
+
+Occlusion is authoritative when visible. A nearer entity MUST occlude a farther entity at their overlap. A farther entity MUST NOT cross in front of a protected nearer landmark unless the user explicitly changes their spatial relationship.
+
+When a new subject enters behind an established foreground object, the foreground object MUST retain its existing silhouette and occlude the corresponding portion of the subject. The subject's scale and sharpness MUST remain compatible with the assigned depth band.
+
+An unexplained occlusion reversal, impossible intersection, or subject scale that contradicts the declared depth band is a Critical continuity failure.
 
 ### 7.10 Conformance Profiles
 
@@ -801,9 +852,23 @@ Check camera position, height, roll, framing, crop, aspect ratio, and focal-leng
 
 Check horizon, vanishing points, relative scale, depth ordering, and geometry.
 
+#### Depth-Order Drift
+
+Compare the declared depth stack with observable evidence:
+
+- pairwise occlusion at every entity overlap;
+- relative subject and prop scale;
+- ground contact and vertical placement;
+- focus falloff between depth bands;
+- contrast, saturation, and atmospheric separation.
+
+If these cues disagree, prefer visible occlusion when determining the actual rendered order. Any protected foreground landmark rendered behind a subject assigned to the midground is a Critical finding. Equal sharpness alone is not a failure when the depth of field supports it, but it MUST NOT contradict occlusion, scale, and perspective together.
+
 #### Spatial Drift
 
 Check architecture, terrain, landmarks, surface boundaries, and object placement.
+
+For protected background regions, also compare high-salience local features such as window divisions, lantern silhouette and lattice, roof-edge profile, masonry joints, door geometry, railings, and tree trunks. Any unexplained redesign of a protected landmark is at least Major; displacement or redesign that changes frame identity is Critical.
 
 #### Subject and Identity Drift
 
@@ -816,6 +881,19 @@ Check identity, dimensions, orientation, ownership, placement, and state.
 #### Lighting Drift
 
 Check source direction, shadow direction, softness, exposure hierarchy, practical lights, and white balance.
+
+For every visible subject, compare:
+
+- face highlight and shadow-side orientation;
+- nose, brow, chin, and hair shadow direction;
+- armor or material highlight orientation;
+- rim-light direction;
+- contact and cast-shadow direction and softness;
+- direct-light versus open-shade status;
+- key/fill color-temperature relationship;
+- relative exposure justified by position and occlusion.
+
+In a multi-subject frame, contradictory key-light directions without a visible motivating source are a Critical finding. A subject under a visible occluder receiving unsupported direct key light is a Critical finding.
 
 #### Color Drift
 
@@ -855,7 +933,7 @@ Measurements MUST compare normalized frame coordinates so that validation remain
 
 Semantic conformance MUST still use identical output dimensions and MUST report visible structural drift, but it MAY pass when the numeric Structural tolerances are exceeded if narrative and compositional meaning remain intact.
 
-Registered conformance MUST additionally define the mask, pixel, geometry, or renderer-specific comparison used. FrameDNA v1.0-rc.1 does not prescribe one universal registered-image metric.
+Registered conformance MUST additionally define the mask, pixel, geometry, or renderer-specific comparison used. FrameDNA v1.0-rc.2 does not prescribe one universal registered-image metric.
 
 Color validation MUST compare functional roles and tonal hierarchy. Numeric color-difference thresholds MAY be supplied by an implementation, but MUST identify the color space and measurement method.
 
@@ -1057,7 +1135,7 @@ An example with unknown or unverified redistribution rights MUST remain outside 
 
 ## 17. Design Summary
 
-FrameDNA v1.0-rc.1 defines a disciplined path from a finished cinematic still to a layered visual reconstruction:
+FrameDNA v1.0-rc.2 defines a disciplined path from a finished cinematic still to a layered visual reconstruction:
 
 ```text
 Read the frame
@@ -1081,6 +1159,6 @@ The governing principle remains:
 
 ---
 
-**FrameDNA Specification v1.0-rc.1**
+**FrameDNA Specification v1.0-rc.2**
 
 This document is designed for public review, GitHub publication, and use as the normative foundation for model-specific implementations, including ChatGPT Skills.
